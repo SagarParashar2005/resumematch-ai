@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeMatch AI — Structured JD & Resume Matcher</title>
+    <!-- Tailwind utility classes. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Page fonts. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+</head>
+<body class="site-background text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+    <div id="cursor-trail" aria-hidden="true"></div>
+
+    <!-- Status messages. -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+            <span id="toast-icon" class="text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Header and quick actions. -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-bold tracking-tight text-slate-900">ResumeMatch AI</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            Zod Schema v1.0
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">Structured Job Description &amp; Resume Alignment Engine</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="clear-btn" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+                    Clear
+                </button>
+                <button id="load-sample-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-xs">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Load Sample Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main workspace. -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- Document inputs. -->
+        <section aria-label="Input Documents" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Job description. -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-400 transition-all">
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                        <label for="jd-input" class="text-sm font-semibold text-slate-800">Job Description</label>
+                    </div>
+                    <span id="jd-word-count" class="text-xs font-mono text-slate-400">0 words</span>
+                </div>
+                <textarea 
+                    id="jd-input" 
+                    rows="10" 
+                    placeholder="Paste the target job description here (requirements, tech stack, responsibilities)..."
+                    class="w-full p-4 text-sm text-slate-700 placeholder-slate-400 focus:outline-none resize-y leading-relaxed"
+                ></textarea>
+            </div>
+
+            <!-- Resume. -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-400 transition-all">
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <label for="resume-input" class="text-sm font-semibold text-slate-800">Your Resume</label>
+                    </div>
+                    <span id="resume-word-count" class="text-xs font-mono text-slate-400">0 words</span>
+                </div>
+                <textarea 
+                    id="resume-input" 
+                    rows="10" 
+                    placeholder="Paste your current resume text or bullet points here..."
+                    class="w-full p-4 text-sm text-slate-700 placeholder-slate-400 focus:outline-none resize-y leading-relaxed"
+                ></textarea>
+            </div>
+        </section>
+
+        <!-- Analysis controls. -->
+        <div class="flex flex-col items-center justify-center gap-3">
+            <button 
+                id="analyze-btn" 
+                type="button"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 text-sm sm:text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-xl shadow-md shadow-indigo-600/15 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+                <svg id="analyze-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                </svg>
+                <span id="analyze-btn-text">Analyze Match</span>
+            </button>
+
+            <!-- Analysis progress. -->
+            <div id="loading-panel" class="hidden w-full max-w-lg bg-slate-900 text-slate-200 rounded-xl p-4 border border-slate-800 shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <svg class="animate-spin h-4 w-4 text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span id="loading-step" class="text-xs font-mono text-indigo-300">Parsing JD entities &amp; validating Zod schema...</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                    <div id="loading-bar" class="loading-progress bg-indigo-500 h-1.5 rounded-full transition-all duration-300"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis results. -->
+        <section id="results-dashboard" class="hidden space-y-6 pt-2">
+            <!-- Score and skill comparison. -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Match score. -->
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col items-center justify-center text-center">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Overall Match Score</span>
+                    
+                    <!-- Score ring. -->
+                    <div class="relative w-36 h-36 flex items-center justify-center mb-3">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="transparent" class="text-slate-100" />
+                            <circle id="score-ring" cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="transparent"
+                                stroke-dasharray="326.72" stroke-dashoffset="326.72" stroke-linecap="round"
+                                class="text-indigo-600 transition-all duration-1000 ease-out" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="score-value" class="text-3xl font-bold text-slate-900">0%</span>
+                            <span id="score-label" class="text-xs font-medium text-slate-500 mt-0.5">Alignment</span>
+                        </div>
+                    </div>
+
+                    <p id="score-summary" class="text-xs text-slate-600 leading-relaxed max-w-xs">
+                        Calculated from hard skill overlap, domain terminology, and role alignment.
+                    </p>
+                </div>
+
+                <!-- Skill comparison. -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between space-y-6">
+                    <!-- Skills found in both documents. -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                Matched Skills &amp; Keywords
+                            </h3>
+                            <span id="matched-count" class="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">0 found</span>
+                        </div>
+                        <div id="matched-skills-container" class="flex flex-wrap gap-2">
+                            <!-- Matched skill badges. -->
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100"></div>
+
+                    <!-- Skills missing from the resume. -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                Missing Keywords (Recommended to Add)
+                            </h3>
+                            <span id="missing-count" class="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">0 missing</span>
+                        </div>
+                        <div id="missing-skills-container" class="flex flex-wrap gap-2">
+                            <!-- Missing skill badges. -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bullet suggestions. -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">AI-Rewritten Bullet Points</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Tailored with missing JD keywords and quantified impact framing.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100 self-start">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        Click copy to paste into your resume
+                    </span>
+                </div>
+
+                <div id="bullets-container" class="space-y-4">
+                    <!-- Original and suggested bullets. -->
+                </div>
+            </div>
+
+            <!-- Structured result preview. -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <button 
+                    id="toggle-json-btn" 
+                    type="button"
+                    class="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
+                >
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-0.5 text-xs font-mono font-semibold bg-slate-900 text-emerald-400 rounded-md">{ }</span>
+                        <span class="text-sm font-semibold text-slate-800">View Raw Structured JSON</span>
+                        <span class="hidden sm:inline text-xs text-slate-400 font-mono">z.object({ matchScore, matchedSkills, missingKeywords, rewrittenBullets })</span>
+                    </div>
+                    <svg id="json-chevron" class="w-5 h-5 text-slate-400 transform transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+
+                <div id="json-drawer" class="hidden border-t border-slate-200 bg-slate-950 p-4 sm:p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-mono text-slate-400">Validated Zod Output Payload</span>
+                        <button id="copy-json-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Copy JSON
+                        </button>
+                    </div>
+                    <pre id="raw-json-output" class="text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed max-h-96"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Saved analyses. -->
+        <section aria-label="Saved History" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h2 class="text-sm font-bold text-slate-800">Saved History</h2>
+                    <span id="history-count" class="text-xs font-mono text-slate-400">(0)</span>
+                </div>
+                <button id="clear-history-btn" type="button" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline">
+                    Clear History
+                </button>
+            </div>
+
+            <div id="history-empty" class="text-center py-6 border border-dashed border-slate-200 rounded-xl">
+                <p class="text-xs text-slate-500">No saved analyses yet. Run an analysis to persist results locally in your browser.</p>
+            </div>
+
+            <div id="history-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- History cards. -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer. -->
+    <footer class="border-t border-slate-200 bg-white mt-auto py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>ResumeMatch AI • Tier 1 Full-Stack AI Portfolio Prototype</span>
+            <span class="font-mono">Client-Side Deterministic + Heuristic Matcher</span>
+        </div>
+    </footer>
+
+</body>
+</html>

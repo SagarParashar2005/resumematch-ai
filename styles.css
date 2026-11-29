@@ -1,0 +1,165 @@
+.font-sans {
+    font-family: 'Inter', sans-serif;
+}
+
+.font-mono {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.site-background {
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(51, 65, 85, 0.72), transparent 58%),
+        linear-gradient(145deg, #111827, #1b2533 52%, #111827);
+    background-attachment: fixed;
+}
+
+.site-background [class~="bg-white"] {
+    background-color: #1e293b !important;
+}
+
+.site-background [class~="bg-slate-50/80"] {
+    background-color: #273549 !important;
+}
+
+.site-background [class~="bg-slate-50/50"] {
+    background-color: #202d40 !important;
+}
+
+.site-background [class~="bg-indigo-50/40"] {
+    background-color: #252f4a !important;
+}
+
+.site-background [class~="bg-indigo-50"] {
+    background-color: #293653 !important;
+}
+
+.site-background [class~="bg-indigo-100/70"] {
+    background-color: #354363 !important;
+}
+
+.site-background [class~="bg-emerald-50"] {
+    background-color: #193b36 !important;
+}
+
+.site-background [class~="bg-amber-50"] {
+    background-color: #40351f !important;
+}
+
+.site-background [class~="bg-slate-100"] {
+    background-color: #334155 !important;
+}
+
+.site-background [class~="text-slate-900"],
+.site-background [class~="text-slate-800"] {
+    color: #e2e8f0 !important;
+}
+
+.site-background [class~="text-slate-700"],
+.site-background [class~="text-slate-600"] {
+    color: #cbd5e1 !important;
+}
+
+.site-background [class~="text-indigo-800"],
+.site-background [class~="text-indigo-700"] {
+    color: #c7d2fe !important;
+}
+
+.site-background [class~="text-emerald-800"],
+.site-background [class~="text-emerald-700"],
+.site-background [class~="text-emerald-600"] {
+    color: #a7f3d0 !important;
+}
+
+.site-background [class~="text-amber-800"],
+.site-background [class~="text-amber-700"],
+.site-background [class~="text-amber-600"] {
+    color: #fde68a !important;
+}
+
+.site-background [class~="border-slate-200"],
+.site-background [class~="border-slate-100"],
+.site-background [class~="border-indigo-100"] {
+    border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.site-background [class~="border-emerald-200"] {
+    border-color: rgba(52, 211, 153, 0.28) !important;
+}
+
+.site-background [class~="border-amber-200"] {
+    border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+.site-background [class~="border-indigo-200"],
+.site-background [class~="border-indigo-200/80"] {
+    border-color: rgba(129, 140, 248, 0.3) !important;
+}
+
+.site-background textarea[class~="text-slate-700"] {
+    color: #f8fafc !important;
+    background-color: #172033;
+    caret-color: #a5b4fc;
+}
+
+.site-background textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+#cursor-trail {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.cursor-trail-dot {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(165, 180, 252, 0.95), rgba(99, 102, 241, 0.4) 55%, transparent 75%);
+    box-shadow: 0 0 10px rgba(129, 140, 248, 0.5);
+    transform: translate(-50%, -50%);
+    animation: cursor-trail-fade 650ms ease-out forwards;
+}
+
+@keyframes cursor-trail-fade {
+    from {
+        opacity: 0.75;
+        scale: 1;
+    }
+
+    to {
+        opacity: 0;
+        scale: 0.15;
+    }
+}
+
+.loading-progress {
+    width: 15%;
+}
+
+.loading-progress-20 {
+    width: 20%;
+}
+
+.loading-progress-60 {
+    width: 60%;
+}
+
+.loading-progress-92 {
+    width: 92%;
+}
+
+.clipboard-offscreen {
+    position: fixed;
+    left: -9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cursor-trail-dot {
+        animation-duration: 200ms;
+    }
+}
